@@ -103,7 +103,7 @@ return {
         'SmiteshP/nvim-navic',
         'MunifTanjim/nui.nvim',
       },
-      lazy = true,
+      lazy = false,
       cmd = { 'Navbuddy' },
       keys = { 'gO', '<cmd>Navbuddy<CR>' },
       opts = { lsp = { auto_attach = true } },
@@ -116,7 +116,7 @@ return {
       },
       opts = {},
       -- Optional dependencies
-      dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },
+      dependencies = { 'nvim-tree/nvim-web-devicons' },
     },
     {
       'seblyng/roslyn.nvim',
