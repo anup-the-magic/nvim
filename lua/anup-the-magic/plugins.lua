@@ -488,7 +488,28 @@ require('lazy').setup({
     end,
   },
   --]]
+  {
+    'apple/pkl-neovim',
+    lazy = true,
+    ft = 'pkl',
+    dependencies = { 'nvim-treesitter/nvim-treesitter' },
+    build = function()
+      require('pkl-neovim').init()
+      vim.cmd 'TSInstall pkl'
+    end,
+    config = function()
+      local pkl_path = Utils.stdout_lines { 'which', 'pkl' }
+      if pkl_path == {} then
+        vim.notify('pkl binary not found!', vim.log.levels.WARN)
+        return
+      end
 
+      -- Configure pkl-lsp
+      vim.g.pkl_neovim = {
+        pkl_cli_path = pkl_path[0],
+      }
+    end,
+  },
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
     build = ':TSUpdate',
