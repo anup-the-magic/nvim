@@ -85,6 +85,7 @@ return {
       typescriptreact = tsformatters,
       ['*'] = { 'trim_whitespace' },
       -- cs = { 'roslyn', 'csharpier', stop_after_first = true },
+      rust = { 'rustfmt' },
     },
   },
   config = function(_, opts)

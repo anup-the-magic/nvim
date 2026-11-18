@@ -275,5 +275,6 @@ return {
 
     vim.lsp.enable 'clangd'
     vim.lsp.config('clangd', { cmd = { 'clangd-20' } })
+    vim.lsp.enable 'rust_analyzer'
   end,
 }
