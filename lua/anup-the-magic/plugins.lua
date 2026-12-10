@@ -1,3 +1,5 @@
+local plug = require_safe 'anup-the-magic.plugins.utils'
+
 -- [[ Install `lazy.nvim` plugin manager ]]
 --    See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
@@ -12,6 +14,12 @@ end
 local rtp = vim.opt.rtp
 rtp:prepend(lazypath)
 
+plug.cleanup()
+
+-- require_safe 'anup-the-magic.plugins.languages'
+-- require_safe 'anup-the-magic.plugins.functionality'
+-- require_safe 'anup-the-magic.plugins.ui'
+
 -- [[ Configure and install plugins ]]
 local lazy_plugins = {
   { 'NMAC427/guess-indent.nvim', lazy = false, opts = {} }, -- Detect tabstop and shiftwidth automatically
@@ -21,7 +29,7 @@ local lazy_plugins = {
     dependencies = { 'saghen/blink.cmp' },
     opts = {
       preview = {
-        -- enable = false,
+        enable = false,
         -- modes = { 'i', 'n', 'no', 'c' },
         -- hybrid_modes = { 'i', 'n' },
 
@@ -37,10 +45,9 @@ local lazy_plugins = {
       },
     },
     keys = Utils.process_keybinds {
-      ['<leader>tp'] = { '<cmd>Markview splitToggle<cr>', 'Toggle Markview' },
+      ['<leader>tp'] = { function() vim.cmd 'Markview splitToggle' end, 'Toggle Markview' },
     },
   },
-
   -- TODO: do we want this still
   { 'wesQ3/vim-windowswap', lazy = false, config = function() end },
 
@@ -48,6 +55,7 @@ local lazy_plugins = {
   require_safe 'anup-the-magic.plugins.telescope',
   require_safe 'anup-the-magic.plugins.conform',
   require_safe 'anup-the-magic.plugins.mini_files',
+  -- TODO: Also includes outline stuff
   require_safe 'anup-the-magic.plugins.lspconfig',
 
   {
@@ -101,14 +109,14 @@ local lazy_plugins = {
     },
     keys = Utils.process_keybinds {
       -- stylua: ignore start
-      ['[h'] = {
-        function() require('gitsigns').nav_hunk 'prev' end,
-        'Navigate to previous hunk',
-      },
-      [']h'] = {
-        function() require('gitsigns').nav_hunk 'next' end,
-        'Navigate to next hunk',
-      },
+      -- ['[h'] = {
+      --   function() require('gitsigns').nav_hunk 'prev' end,
+      --   'Navigate to previous hunk',
+      -- },
+      -- [']h'] = {
+      --   function() require('gitsigns').nav_hunk 'next' end,
+      --   'Navigate to next hunk',
+      -- },
       -- Doing this for now
       ['[['] = {
         function() require('gitsigns').nav_hunk 'prev' end,
@@ -156,6 +164,20 @@ local lazy_plugins = {
       vim.keymap.set('n', '!l', load_git(), { desc = 'Open all currently modified files in background' })
     end,
   },
+  {
+    'kokusenz/deltaview.nvim',
+    dependencies = { 'kokusenz/delta.lua' },
+    opts = {
+      keyconfig = {
+        next_hunk = ']h',
+        prev_hunk = '[h',
+      },
+    },
+    setup = function(_, opts)
+      local deltaview = require 'deltaview'
+      deltaview.setup(opts)
+      vim.cmd [[cabbrev dm DeltaMenu!]]
+    end,
   },
 
   -- NOTE: Plugins can also be configured to run Lua code when they are loaded.
@@ -410,8 +432,11 @@ local lazy_plugins = {
     dependencies = { 'nvim-lua/plenary.nvim' },
     opts = {
       signs = false,
-      search = { pattern = [[\b(KEYWORDS)(\([^\)]*\))?:]] },
-      highlight = { pattern = [[.*<((KEYWORDS)%(\(.{-1,}\))?):]] },
+      search = { pattern = [[(\b(KEYWORDS)(\([^\)]*\))?:)|(\> ?\[\!(KEYWORDS)] ?)]] },
+      highlight = {
+        pattern = { [[.*<((KEYWORDS)%(\(.{-1,}\))?):]], [[\> \[\!(KEYWORDS)\] ]] },
+        comments_only = false,
+      },
     },
   },
 
